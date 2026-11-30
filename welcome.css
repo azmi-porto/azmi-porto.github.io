@@ -1,12 +1,6 @@
-@font-face {
-  font-family: "Azmi Hand";
-  src: url("Allura-Regular.ttf") format("truetype");
-  font-weight: 400;
-  font-display: swap;
-}
 html.welcoming, html.welcoming body { overflow: hidden; }
+
 dialog.arrival {
-  --ink-blue: #243f74;
   position: fixed;
   inset: 0;
   width: 100%;
@@ -17,99 +11,109 @@ dialog.arrival {
   border: 0;
   border-radius: 0;
   padding: 0;
-  color: var(--ink-blue);
-  background: #eaf3ff;
+  overflow: hidden;
+  background: #931ec4;
+  color: white;
   box-shadow: none;
   isolation: isolate;
 }
 dialog.arrival[open] { display: grid; place-items: center; animation: none; }
 dialog.arrival::backdrop { background: transparent; backdrop-filter: none; }
-.arrival::before {
-  content: "";
+
+.arrival-sky {
   position: absolute;
-  z-index: -1;
-  inset: -12%;
-  background:
-    radial-gradient(ellipse at 16% 18%, #fcfcfa 6%, transparent 41%),
-    radial-gradient(ellipse at 84% 12%, #afd9f9 2%, transparent 53%),
-    radial-gradient(ellipse at 81% 66%, #c4b9ed 2%, transparent 48%),
-    radial-gradient(ellipse at 29% 95%, #ffcdbf 1%, transparent 47%),
-    linear-gradient(135deg, #c0e7e6, #ecedff 58%, #f4e9e0);
-  animation: arrival-light 7s ease-in-out both;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  pointer-events: none;
+  animation: sky-drift 12s cubic-bezier(.4,0,.6,1) both;
 }
-.arrival-skip {
-  position: absolute;
-  z-index: 1;
-  top: max(20px, env(safe-area-inset-top));
-  right: max(24px, env(safe-area-inset-right));
-  min-height: 44px;
-  padding: 0 19px;
-  border: 1px solid #42577738;
-  border-radius: 100px;
-  background: #ffffff54;
-  color: #283d5b;
-  font-size: .9rem;
+@keyframes sky-drift {
+  from { transform: scale(1.07) translate(-1%, 1%); }
+  to { transform: scale(1.02) translate(1.6%, -1.2%); }
 }
-.arrival-skip:hover { background: #ffffffc2; }
+
 .arrival-stage {
+  position: relative;
+  width: 100%;
   display: grid;
   place-items: center;
-  width: 100%;
-  padding-inline: 4vw;
-  margin-top: -1.5vh;
 }
 .arrival-phrase {
   grid-area: 1 / 1;
-  opacity: 0;
-  white-space: nowrap;
-  font: 400 clamp(3.8rem, 10.3vw, 10.75rem)/1.45 "Azmi Hand", "Snell Roundhand", "Segoe Script", cursive;
-  padding: .06em .12em;
-}
-.arrival-phrase:first-child { font-size: clamp(5.6rem, 14.4vw, 14rem); }
-.arrival-phrase.is-current { animation: greeting-ink 1.4s ease both; }
-.arrival-phrase:last-child.is-current { animation: greeting-last 1.65s ease both; }
-.arrival-progress {
-  position: absolute;
-  bottom: max(7vh, env(safe-area-inset-bottom));
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  gap: .18em;
+  visibility: hidden;
+  opacity: 0;
+  font-size: clamp(42px, 10vw, 112px);
 }
-.arrival-progress i {
-  width: 6px;
-  height: 6px;
-  border-radius: 4px;
-  background: #28395344;
-  transition: width .25s ease, background .25s ease;
+.arrival-phrase:first-child { font-size: clamp(72px, 13vw, 160px); }
+.arrival-phrase.is-current { visibility: visible; opacity: 1; }
+.arrival-phrase.is-fading { opacity: 0; transition: opacity .22s ease-in; }
+.arrival-line { display: inline-flex; align-items: center; gap: .18em; }
+.arrival-line svg {
+  display: block;
+  height: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 4.7;
 }
-.arrival-progress .is-current { width: 21px; background: var(--ink-blue); }
+.arrival-phrase path { opacity: 0; }
+.arrival-phrase.is-current path {
+  stroke-dasharray: var(--length);
+  animation: pen-line var(--write-time) linear var(--delay) both;
+}
+@keyframes pen-line {
+  0% { opacity: 0; stroke-dashoffset: var(--length); }
+  0.01% { opacity: 1; }
+  100% { opacity: 1; stroke-dashoffset: 0; }
+}
+
+.arrival-skip {
+  position: absolute;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  min-width: 60px;
+  min-height: 44px;
+  padding: 0 6px;
+  border-radius: 24px;
+  color: white;
+  font: 500 .8125rem/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+}
+.arrival-skip span {
+  display: grid;
+  place-items: center;
+  padding: 6px 13px;
+  border-radius: 99px;
+  background: rgb(40 13 75 / .44);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .24);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.arrival-skip:hover span, .arrival-skip:focus-visible span { background: rgb(40 13 75 / .65); }
+.arrival-skip:focus-visible { outline: 2px solid white; outline-offset: 1px; }
+.arrival-skip:active span { transform: scale(.96); }
 .arrival-description {
   position: absolute;
   width: 1px;
   height: 1px;
-  overflow: hidden;
   clip-path: inset(50%);
+  overflow: hidden;
   white-space: nowrap;
 }
-dialog.arrival.departing { animation: enter-desktop .48s ease both; }
-@keyframes arrival-light {
-  from { transform: translate(-2%, 1%) scale(1.03); }
-  to { transform: translate(3%, -2%) scale(1.08); }
-}
-@keyframes greeting-ink {
-  0% { opacity: 0; clip-path: inset(0 100% 0 0); transform: translateY(5px); }
-  13% { opacity: 1; }
-  50%, 84% { opacity: 1; clip-path: inset(0); transform: none; }
-  100% { opacity: 0; clip-path: inset(0); transform: translateY(-3px); }
-}
-@keyframes greeting-last {
-  0% { opacity: 0; clip-path: inset(0 100% 0 0); }
-  12% { opacity: 1; }
-  44%, 100% { opacity: 1; clip-path: inset(0); }
-}
+dialog.arrival.departing { animation: enter-desktop .4s ease both; }
 @keyframes enter-desktop { to { opacity: 0; } }
-@media (max-width: 600px) {
-  .arrival-phrase { font-size: clamp(2.5rem, 10.8vw, 4rem); }
-  .arrival-phrase:nth-child(2) { font-size: clamp(3.6rem, 16vw, 6rem); }
-  .arrival-skip { right: 16px; }
+@media (max-width: 540px) {
+  .arrival-phrase { flex-direction: column; gap: 0; font-size: clamp(55px, 14.5vw, 76px); }
+  .arrival-phrase:first-child { font-size: clamp(62px, 19.5vw, 97px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arrival-sky { animation: none; }
 }
