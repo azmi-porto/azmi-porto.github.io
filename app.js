@@ -151,15 +151,23 @@ updateClock();
 setInterval(updateClock, 15000);
 renderGallery('design');
 
-// Start the welcome animation loop when the computer first comes into view.
-const heroComputer = document.querySelector('.visual');
-if ('IntersectionObserver' in window) {
-  const welcomeObserver = new IntersectionObserver(entries => {
-    if (!entries.some(entry => entry.isIntersecting)) return;
+function startComputerGreeting() {
+  const heroComputer = document.querySelector('.visual');
+  if ('IntersectionObserver' in window) {
+    const welcomeObserver = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      heroComputer.classList.add('introducing');
+      welcomeObserver.disconnect();
+    }, {threshold: 0.5});
+    welcomeObserver.observe(heroComputer);
+  } else {
     heroComputer.classList.add('introducing');
-    welcomeObserver.disconnect();
-  }, {threshold: 0.5});
-  welcomeObserver.observe(heroComputer);
+  }
+}
+
+const arrival = document.querySelector("#arrival");
+if (arrival?.open) {
+  arrival.addEventListener("close", startComputerGreeting, {once: true});
 } else {
-  heroComputer.classList.add('introducing');
+  startComputerGreeting();
 }

@@ -1,0 +1,115 @@
+@font-face {
+  font-family: "Azmi Hand";
+  src: url("Allura-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+html.welcoming, html.welcoming body { overflow: hidden; }
+dialog.arrival {
+  --ink-blue: #243f74;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  color: var(--ink-blue);
+  background: #eaf3ff;
+  box-shadow: none;
+  isolation: isolate;
+}
+dialog.arrival[open] { display: grid; place-items: center; animation: none; }
+dialog.arrival::backdrop { background: transparent; backdrop-filter: none; }
+.arrival::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -12%;
+  background:
+    radial-gradient(ellipse at 16% 18%, #fcfcfa 6%, transparent 41%),
+    radial-gradient(ellipse at 84% 12%, #afd9f9 2%, transparent 53%),
+    radial-gradient(ellipse at 81% 66%, #c4b9ed 2%, transparent 48%),
+    radial-gradient(ellipse at 29% 95%, #ffcdbf 1%, transparent 47%),
+    linear-gradient(135deg, #c0e7e6, #ecedff 58%, #f4e9e0);
+  animation: arrival-light 7s ease-in-out both;
+}
+.arrival-skip {
+  position: absolute;
+  z-index: 1;
+  top: max(20px, env(safe-area-inset-top));
+  right: max(24px, env(safe-area-inset-right));
+  min-height: 44px;
+  padding: 0 19px;
+  border: 1px solid #42577738;
+  border-radius: 100px;
+  background: #ffffff54;
+  color: #283d5b;
+  font-size: .9rem;
+}
+.arrival-skip:hover { background: #ffffffc2; }
+.arrival-stage {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding-inline: 4vw;
+  margin-top: -1.5vh;
+}
+.arrival-phrase {
+  grid-area: 1 / 1;
+  opacity: 0;
+  white-space: nowrap;
+  font: 400 clamp(3.8rem, 10.3vw, 10.75rem)/1.45 "Azmi Hand", "Snell Roundhand", "Segoe Script", cursive;
+  padding: .06em .12em;
+}
+.arrival-phrase:first-child { font-size: clamp(5.6rem, 14.4vw, 14rem); }
+.arrival-phrase.is-current { animation: greeting-ink 1.4s ease both; }
+.arrival-phrase:last-child.is-current { animation: greeting-last 1.65s ease both; }
+.arrival-progress {
+  position: absolute;
+  bottom: max(7vh, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.arrival-progress i {
+  width: 6px;
+  height: 6px;
+  border-radius: 4px;
+  background: #28395344;
+  transition: width .25s ease, background .25s ease;
+}
+.arrival-progress .is-current { width: 21px; background: var(--ink-blue); }
+.arrival-description {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+dialog.arrival.departing { animation: enter-desktop .48s ease both; }
+@keyframes arrival-light {
+  from { transform: translate(-2%, 1%) scale(1.03); }
+  to { transform: translate(3%, -2%) scale(1.08); }
+}
+@keyframes greeting-ink {
+  0% { opacity: 0; clip-path: inset(0 100% 0 0); transform: translateY(5px); }
+  13% { opacity: 1; }
+  50%, 84% { opacity: 1; clip-path: inset(0); transform: none; }
+  100% { opacity: 0; clip-path: inset(0); transform: translateY(-3px); }
+}
+@keyframes greeting-last {
+  0% { opacity: 0; clip-path: inset(0 100% 0 0); }
+  12% { opacity: 1; }
+  44%, 100% { opacity: 1; clip-path: inset(0); }
+}
+@keyframes enter-desktop { to { opacity: 0; } }
+@media (max-width: 600px) {
+  .arrival-phrase { font-size: clamp(2.5rem, 10.8vw, 4rem); }
+  .arrival-phrase:nth-child(2) { font-size: clamp(3.6rem, 16vw, 6rem); }
+  .arrival-skip { right: 16px; }
+}

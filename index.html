@@ -8,9 +8,67 @@
   <title>Azmi’s Desktop · Product & UX Portfolio</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect rx='17' width='64' height='64' fill='%232c69ec'/%3E%3Ctext x='32' y='47' text-anchor='middle' font-size='49' fill='white'%3E✳%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
-  <script defer src="app.js"></script>
+  <link rel="stylesheet" href="welcome.css">
+  <script defer src="app.js?v=welcome"></script>
 </head>
 <body>
+  <dialog id="arrival" class="arrival" aria-label="Welcome to Azmi’s portfolio">
+    <button class="arrival-skip" type="button" autofocus>Skip intro</button>
+    <div class="arrival-stage">
+      <span class="arrival-phrase" aria-hidden="true">Hello!</span>
+      <span class="arrival-phrase" aria-hidden="true">I’m Azmi</span>
+      <span class="arrival-phrase" aria-hidden="true">Nice to meet you</span>
+      <span class="arrival-phrase" aria-hidden="true">Here’s my portfolio</span>
+    </div>
+    <span class="arrival-description">Hello! I’m Azmi. Nice to meet you. Here’s my portfolio.</span>
+    <div class="arrival-progress" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  </dialog>
+  <script>
+    (() => {
+      const intro = document.getElementById('arrival');
+      const storageKey = 'azmi-welcome-seen';
+      const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      if (location.hash || motion.matches || typeof intro.showModal !== 'function') return;
+      try {
+        if (sessionStorage.getItem(storageKey)) return;
+      } catch { /* The greeting also works when storage is unavailable. */ }
+
+      intro.showModal();
+      document.documentElement.classList.add('welcoming');
+      try { sessionStorage.setItem(storageKey, '1'); } catch {}
+      let timer;
+      let finished = false;
+      const phrases = [...intro.querySelectorAll('.arrival-phrase')];
+      const dots = [...intro.querySelectorAll('.arrival-progress i')];
+
+      function finish() {
+        if (finished) return;
+        finished = true;
+        clearTimeout(timer);
+        motion.removeEventListener('change', finish);
+        intro.close();
+        document.documentElement.classList.remove('welcoming');
+      }
+      function showPhrase(index) {
+        if (finished) return;
+        phrases.forEach((phrase, i) => phrase.classList.toggle('is-current', i === index));
+        dots.forEach((dot, i) => dot.classList.toggle('is-current', i === index));
+        const last = index === phrases.length - 1;
+        timer = setTimeout(() => {
+          if (!last) return showPhrase(index + 1);
+          intro.classList.add('departing');
+          timer = setTimeout(finish, 480);
+        }, last ? 1650 : 1400);
+      }
+      intro.querySelector('.arrival-skip').addEventListener('click', finish);
+      intro.addEventListener('cancel', event => { event.preventDefault(); finish(); });
+      motion.addEventListener('change', finish);
+      window.addEventListener('pagehide', finish, {once: true});
+      const fontReady = document.fonts.load('80px "Azmi Hand"').catch(() => {});
+      Promise.race([fontReady, new Promise(resolve => setTimeout(resolve, 450))])
+        .then(() => showPhrase(0));
+    })();
+  </script>
   <a href="#work" class="skip">Skip to work</a>
   <header class="menubar">
     <a class="brand" href="#desktop" aria-label="Azmi’s desktop home"><span class="bloom" aria-hidden="true">✳</span> Azmi’s desktop</a>
